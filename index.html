@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Versyla - Modern Image Editor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0e0e10;
+            color: #eef4ed;
+            overflow-x: hidden;
+        }
+
+        /* Simplified Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: #1c1c1e;
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #2c2c2e;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #eef4ed;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .logo span {
+            color: #007aff;
+        }
+
+        .logo:hover {
+            opacity: 0.8;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #a0a0a0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+        }
+
+        .nav-btn:hover {
+            color: #eef4ed;
+            background: #2c2c2e;
+        }
+
+        .nav-btn.active {
+            background: #007aff;
+            color: #ffffff;
+        }
+
+        /* Screen Container */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+
+        /* HOME SCREEN */
+        .home-screen {
+            min-height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            background: #0e0e10;
+        }
+
+        .hero {
+            max-width: 800px;
+            margin-bottom: 4rem;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #a0a0a0;
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-btn {
+            background: #007aff;
+            color: #ffffff;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cta-btn:hover {
+            background: #0062cc;
+            transform: translateY(-2px);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: #1c1c1e;
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #2c2c2e;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .feature-card:hover {
+            border-color: #007aff;
+            background: #252528;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.2rem;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .feature-card p {
+            color: #a0a0a0;
+            line-height: 1.6;
+            font-size: 0.9rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 3rem;
+            margin-top: 3rem;
+            justify-content: center;
+        }
+
+        .stat {
+            background: #1c1c1e;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #2c2c2e;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #007aff;
+        }
+
+        .stat-label {
+            color: #a0a0a0;
+            font-size: 0.85rem;
+        }
+
+        /* EDITOR SCREEN */
+        .editor-screen {
+            height: calc(100vh - 80px);
+            display: grid;
+            grid-template-columns: 300px 1fr 280px;
+            gap: 1rem;
+            padding: 1rem;
+            background: #0e0e10;
+        }
+
+        .sidebar,
+        .properties-panel {
+            background: #1c1c1e;
+            border-radius: 8px;
+            padding: 1.2rem;
+            overflow-y: auto;
+            border: 1px solid #2c2c2e;
+        }
+
+        .tool-category {
+            margin-bottom: 1.5rem;
+        }
+
+        .category-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #a0a0a0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid #2c2c2e;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+
+        .tool-btn {
+            background: #2c2c2e;
+            border: 1px solid #3a3a3c;
+            padding: 0.7rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #eef4ed;
+            text-align: center;
+        }
+
+        .tool-btn:hover {
+            background: #3a3a3c;
+            border-color: #007aff;
+        }
+
+        .tool-btn.active {
+            background: #007aff;
+            color: #ffffff;
+            border-color: #007aff;
+        }
+
+        .slider-control {
+            margin-bottom: 1rem;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #a0a0a0;
+            margin-bottom: 0.5rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: #2c2c2e;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #007aff;
+            cursor: pointer;
+            border: 2px solid #1c1c1e;
+            transition: transform 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #0056b3;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+        }
+
+        .canvas-area {
+            background: #121214;
+            border-radius: 8px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #2c2c2e;
+            position: relative;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            border: 1px solid #2c2c2e;
+            border-radius: 4px;
+            background: #000000;
+        }
+
+        .upload-zone {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            background: rgba(14, 14, 16, 0.9);
+            z-index: 10;
+            border-radius: 4px;
+        }
+
+        .upload-zone.hidden {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            opacity: 0.5;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .upload-subtext {
+            font-size: 0.9rem;
+            color: #999;
+        }
+
+        .upload-btn {
+            background: #007aff;
+            color: #ffffff;
+            border: none;
+            padding: 0.7rem 1.8rem;
+            border-radius: 4px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .upload-btn:hover {
+            background: #0062cc;
+        }
+
+        .export-section {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .export-btn {
+            flex: 1;
+            background: #2c2c2e;
+            color: #ffffff;
+            border: 1px solid #3a3a3c;
+            padding: 0.8rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .export-btn:hover {
+            background: #3a3a3c;
+            border-color: #007aff;
+        }
+
+        /* Color Picker & Input */
+        input[type="color"] {
+            width: 100%;
+            height: 40px;
+            border: 1px solid #3a3a3c;
+            background: #2c2c2e;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 0.8rem;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 0.7rem;
+            background: #2c2c2e;
+            border: 1px solid #3a3a3c;
+            color: #ffffff;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            margin-bottom: 0.8rem;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #007aff;
+        }
+
+        select {
+            width: 100%;
+            padding: 0.7rem;
+            background: #2c2c2e;
+            border: 1px solid #3a3a3c;
+            color: #ffffff;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+        }
+
+        /* ABOUT SCREEN */
+        .about-screen {
+            min-height: calc(100vh - 80px);
+            padding: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .about-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .about-header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+
+        .about-header p {
+            font-size: 1.1rem;
+            color: #a0a0a0;
+        }
+
+        .about-content {
+            background: #1c1c1e;
+            border-radius: 12px;
+            padding: 2.5rem;
+            border: 1px solid #2c2c2e;
+            margin-bottom: 2rem;
+        }
+
+        .about-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .about-section h2 {
+            font-size: 1.5rem;
+            color: #ffffff;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .about-section p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .tools-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .tool-item {
+            background: #eef4ed;
+            padding: 0.8rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #0b2545;
+            border-left: 4px solid #134074;
+            transition: all 0.2s ease;
+        }
+
+        .tool-item:hover {
+            background: #8da9c4;
+            transform: translateX(5px);
+        }
+
+        .tech-stack {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tech-badge {
+            background: #134074;
+            color: #eef4ed;
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(11, 37, 69, 0.1);
+        }
+
+        .tech-badge:hover {
+            background: #0b2545;
+            transform: translateY(-3px) rotate(-2deg);
+        }
+
+        .version-info {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 2rem;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .editor-screen {
+                grid-template-columns: 250px 1fr;
+            }
+
+            .properties-panel {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .editor-screen {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+            }
+
+            .sidebar {
+                max-height: 200px;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .nav-btn {
+                font-size: 0.9rem;
+                padding: 0.4rem 0.8rem;
+            }
+        }
+
+        .action-btn {
+            width: 100%;
+            background: #2c2c2e;
+            border: 1px solid #3a3a3c;
+            padding: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: #3a3a3c;
+            border-color: #007aff;
+            transform: translateY(-2px);
+        }
+
+        .drag-over {
+            border-color: #007aff !important;
+            background: rgba(0, 122, 255, 0.1) !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo" onclick="showScreen('home')">Versyla <span>Pro</span></div>
+        <div class="nav-links">
+            <button class="nav-btn" onclick="showScreen('home')">Home</button>
+            <button class="nav-btn" onclick="showScreen('editor')">Editor</button>
+            <button class="nav-btn" onclick="showScreen('about')">About</button>
+        </div>
+    </nav>
+
+    <!-- HOME SCREEN -->
+    <div id="home" class="screen active">
+        <div class="home-screen">
+            <div class="hero">
+                <h1>Versyla Image Editor</h1>
+                <p>Professional photo editing in your browser with 30+ powerful tools</p>
+                <button class="cta-btn" onclick="showScreen('editor')">🚀 Start Editing Now</button>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>Advanced Filters</h3>
+                    <p>10+ professional filters including vintage, sepia, and technicolor</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚙️</div>
+                    <h3>Precise Adjustments</h3>
+                    <p>Fine-tune brightness, contrast, saturation, and more</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✏️</div>
+                    <h3>Drawing Tools</h3>
+                    <p>Brush, shapes, text, and arrow tools for creative editing</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Transform & Rotate</h3>
+                    <p>Flip, rotate, crop, and resize with precision</p>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number">30+</div>
+                    <div class="stat-label">Editing Tools</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Browser-Based</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">Free</div>
+                    <div class="stat-label">Forever</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDITOR SCREEN -->
+    <div id="editor" class="screen">
+        <div class="editor-screen">
+            <!-- Left Sidebar: Tools -->
+            <div class="sidebar">
+                <!-- Filters -->
+                <div class="tool-category">
+                    <div class="category-title">🎨 Filters</div>
+                    <div class="tool-grid">
+                        <button class="tool-btn" onclick="applyFilter('grayscale')">Grayscale</button>
+                        <button class="tool-btn" onclick="applyFilter('sepia')">Sepia</button>
+                        <button class="tool-btn" onclick="applyFilter('invert')">Invert</button>
+                        <button class="tool-btn" onclick="applyFilter('blackwhite')">B&W</button>
+                        <button class="tool-btn" onclick="applyFilter('vintage')">Vintage</button>
+                        <button class="tool-btn" onclick="applyFilter('polaroid')">Polaroid</button>
+                        <button class="tool-btn" onclick="applyFilter('technicolor')">Technicolor</button>
+                        <button class="tool-btn" onclick="applyFilter('brownie')">Brownie</button>
+                        <button class="tool-btn" onclick="applyFilter('kodachrome')">Kodachrome</button>
+                        <button class="tool-btn" onclick="resetFilters()">Reset All</button>
+                    </div>
+                </div>
+
+                <!-- Drawing Tools -->
+                <div class="tool-category">
+                    <div class="category-title">✏️ Drawing</div>
+                    <div class="tool-grid">
+                        <button class="tool-btn" onclick="setTool('brush')">Brush</button>
+                        <button class="tool-btn" onclick="setTool('line')">Line</button>
+                        <button class="tool-btn" onclick="setTool('arrow')">Arrow</button>
+                        <button class="tool-btn" onclick="setTool('spray')">Spray</button>
+                        <button class="tool-btn" onclick="setTool('eraser')">Eraser</button>
+                    </div>
+                </div>
+
+                <!-- Shapes -->
+                <div class="tool-category">
+                    <div class="category-title">🔷 Shapes</div>
+                    <div class="tool-grid">
+                        <button class="tool-btn" onclick="setTool('rectangle')">Rectangle</button>
+                        <button class="tool-btn" onclick="setTool('circle')">Circle</button>
+                        <button class="tool-btn" onclick="setTool('triangle')">Triangle</button>
+                        <button class="tool-btn" onclick="setTool('text')">Text</button>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="tool-category">
+                    <div class="category-title">⚡ Actions</div>
+                    <button class="action-btn" onclick="deleteSelected()">Delete Selected</button>
+                    <button class="action-btn" onclick="clearCanvas()">Clear Canvas</button>
+                </div>
+            </div>
+
+            <!-- Center: Canvas -->
+            <div class="canvas-area">
+                <div class="canvas-wrapper" id="canvas-drop-zone">
+                    <div class="upload-zone" id="upload-zone">
+                        <div class="upload-icon">📸</div>
+                        <div class="upload-text">Drop your image here</div>
+                        <div class="upload-subtext">or click the button below</div>
+                        <input type="file" id="file-input" accept="image/*" style="display: none;">
+                        <button class="upload-btn" onclick="document.getElementById('file-input').click()">Choose
+                            Image</button>
+                    </div>
+                    <canvas id="canvas"></canvas>
+                </div>
+                <div class="export-section">
+                    <button class="export-btn" onclick="exportImage('png')">💾 Download PNG</button>
+                    <button class="export-btn" onclick="exportImage('jpg')">💾 Download JPG</button>
+                </div>
+            </div>
+
+            <!-- Right Panel: Properties -->
+            <div class="properties-panel">
+                <div class="category-title">⚙️ Adjustments</div>
+
+                <div class="slider-control">
+                    <div class="slider-label">
+                        <span>Brightness</span>
+                        <span id="brightness-val">0</span>
+                    </div>
+                    <input type="range" id="brightness" min="-1" max="1" step="0.01" value="0"
+                        oninput="updateAdjustment('brightness', this.value)">
+                </div>
+
+                <div class="slider-control">
+                    <div class="slider-label">
+                        <span>Contrast</span>
+                        <span id="contrast-val">0</span>
+                    </div>
+                    <input type="range" id="contrast" min="-1" max="1" step="0.01" value="0"
+                        oninput="updateAdjustment('contrast', this.value)">
+                </div>
+
+                <div class="slider-control">
+                    <div class="slider-label">
+                        <span>Saturation</span>
+                        <span id="saturation-val">0</span>
+                    </div>
+                    <input type="range" id="saturation" min="-1" max="1" step="0.01" value="0"
+                        oninput="updateAdjustment('saturation', this.value)">
+                </div>
+
+                <div class="slider-control">
+                    <div class="slider-label">
+                        <span>Hue</span>
+                        <span id="hue-val">0</span>
+                    </div>
+                    <input type="range" id="hue" min="-1" max="1" step="0.01" value="0"
+                        oninput="updateAdjustment('hue', this.value)">
+                </div>
+
+                <div class="slider-control">
+                    <div class="slider-label">
+                        <span>Blur</span>
+                        <span id="blur-val">0</span>
+                    </div>
+                    <input type="range" id="blur" min="0" max="1" step="0.01" value="0"
+                        oninput="updateAdjustment('blur', this.value)">
+                </div>
+
+                <div class="slider-control">
+                    <div class="slider-label">
+                        <span>Noise</span>
+                        <span id="noise-val">0</span>
+                    </div>
+                    <input type="range" id="noise" min="0" max="1000" step="10" value="0"
+                        oninput="updateAdjustment('noise', this.value)">
+                </div>
+
+                <div class="slider-control">
+                    <div class="slider-label">
+                        <span>Pixelate</span>
+                        <span id="pixelate-val">1</span>
+                    </div>
+                    <input type="range" id="pixelate" min="1" max="20" step="1" value="1"
+                        oninput="updateAdjustment('pixelate', this.value)">
+                </div>
+
+                <div class="category-title" style="margin-top: 2rem;">🔄 Transform</div>
+                <button class="action-btn" onclick="rotateImage(90)">Rotate 90°</button>
+                <button class="action-btn" onclick="flipImage('horizontal')">Flip Horizontal</button>
+                <button class="action-btn" onclick="flipImage('vertical')">Flip Vertical</button>
+
+                <div class="category-title" style="margin-top: 2rem;">🖌️ Brush Settings</div>
+                <div class="slider-control">
+                    <div class="slider-label">
+                        <span>Size</span>
+                        <span id="brush-size-val">10</span>
+                    </div>
+                    <input type="range" id="brush-size" min="1" max="100" value="10"
+                        oninput="updateBrushSize(this.value)">
+                </div>
+                <input type="color" id="brush-color" value="#667eea" onchange="updateBrushColor(this.value)">
+
+                <div id="text-controls" style="display: none;">
+                    <div class="category-title" style="margin-top: 2rem;">📝 Text Settings</div>
+                    <input type="text" id="text-input" placeholder="Enter text..." value="Sample Text">
+                    <div class="slider-control">
+                        <div class="slider-label">
+                            <span>Font Size</span>
+                            <span id="font-size-val">24</span>
+                        </div>
+                        <input type="range" id="font-size" min="12" max="120" value="24"
+                            oninput="updateFontSize(this.value)">
+                    </div>
+                    <select id="font-family" onchange="updateFontFamily(this.value)">
+                        <option value="Inter">Inter</option>
+                        <option value="Arial">Arial</option>
+                        <option value="Georgia">Georgia</option>
+                        <option value="Courier New">Courier New</option>
+                        <option value="Impact">Impact</option>
+                    </select>
+                    <input type="color" id="text-color" value="#000000" onchange="updateTextColor(this.value)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABOUT SCREEN -->
+    <div id="about" class="screen">
+        <div class="about-screen">
+            <div class="about-header">
+                <h1>About Versyla</h1>
+                <p>A powerful, browser-based image editor built with modern web technologies</p>
+            </div>
+
+            <div class="about-content">
+                <div class="about-section">
+                    <h2>What is Versyla?</h2>
+                    <p>Versyla is a comprehensive image editing application that runs entirely in your web browser. No
+                        downloads, no installations, no sign-ups required. Just drag and drop your image and start
+                        editing with professional-grade tools.</p>
+                    <p>Built with performance and user experience in mind, Versyla offers 30+ editing tools that cover
+                        everything from basic adjustments to advanced filters and creative drawing tools.</p>
+                </div>
+
+                <div class="about-section">
+                    <h2>Complete Feature List (30+ Tools)</h2>
+                    <div class="tools-list">
+                        <div class="tool-item">1. Grayscale Filter</div>
+                        <div class="tool-item">2. Sepia Filter</div>
+                        <div class="tool-item">3. Invert Filter</div>
+                        <div class="tool-item">4. Black & White Filter</div>
+                        <div class="tool-item">5. Vintage Filter</div>
+                        <div class="tool-item">6. Polaroid Filter</div>
+                        <div class="tool-item">7. Technicolor Filter</div>
+                        <div class="tool-item">8. Brownie Filter</div>
+                        <div class="tool-item">9. Kodachrome Filter</div>
+                        <div class="tool-item">10. Brightness Adjustment</div>
+                        <div class="tool-item">11. Contrast Adjustment</div>
+                        <div class="tool-item">12. Saturation Adjustment</div>
+                        <div class="tool-item">13. Hue Rotation</div>
+                        <div class="tool-item">14. Blur Effect</div>
+                        <div class="tool-item">15. Noise Effect</div>
+                        <div class="tool-item">16. Pixelate Effect</div>
+                        <div class="tool-item">17. Rotate 90°</div>
+                        <div class="tool-item">18. Rotate 180°</div>
+                        <div class="tool-item">19. Rotate 270°</div>
+                        <div class="tool-item">20. Flip Horizontal</div>
+                        <div class="tool-item">21. Flip Vertical</div>
+                        <div class="tool-item">22. Free Drawing Brush</div>
+                        <div class="tool-item">23. Line Tool</div>
+                        <div class="tool-item">24. Arrow Tool</div>
+                        <div class="tool-item">25. Spray Paint Tool</div>
+                        <div class="tool-item">26. Eraser Tool</div>
+                        <div class="tool-item">27. Rectangle Shape</div>
+                        <div class="tool-item">28. Circle/Ellipse Shape</div>
+                        <div class="tool-item">29. Triangle Shape</div>
+                        <div class="tool-item">30. Text Tool</div>
+                        <div class="tool-item">31. Export as PNG</div>
+                        <div class="tool-item">32. Export as JPG</div>
+                        <div class="tool-item">33. Delete Objects</div>
+                        <div class="tool-item">34. Clear Canvas</div>
+                        <div class="tool-item">35. Custom Color Picker</div>
+                        <div class="tool-item">36. Font Selection</div>
+                    </div>
+                </div>
+
+                <div class="about-section">
+                    <h2>Technology Stack</h2>
+                    <div class="tech-stack">
+                        <div class="tech-badge">HTML5 Canvas</div>
+                        <div class="tech-badge">Fabric.js</div>
+                        <div class="tech-badge">Vanilla JavaScript</div>
+                        <div class="tech-badge">Modern CSS3</div>
+                        <div class="tech-badge">Single-File Architecture</div>
+                    </div>
+                </div>
+
+                <div class="about-section">
+                    <h2>Privacy & Security</h2>
+                    <p>All image processing happens locally in your browser. Your images never leave your device,
+                        ensuring complete privacy and security. No data is sent to any server.</p>
+                </div>
+            </div>
+
+            <div class="version-info">
+                Version 2.0.0 | Built with ❤️ for modern web
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Canvas
+        const canvas = new fabric.Canvas('canvas', {
+            width: 900,
+            height: 600,
+            backgroundColor: '#ffffff'
+        });
+
+        let currentTool = null;
+        let originalImage = null;
+        let isDrawing = false;
+        let drawingObject = null;
+        let startX, startY;
+
+        // Screen Navigation
+        function showScreen(screenName) {
+            const screens = document.querySelectorAll('.screen');
+            const navBtns = document.querySelectorAll('.nav-btn');
+
+            screens.forEach(s => {
+                s.style.opacity = '0';
+                s.classList.remove('active');
+            });
+
+            navBtns.forEach(b => b.classList.remove('active'));
+
+            const targetScreen = document.getElementById(screenName);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+                setTimeout(() => {
+                    targetScreen.style.opacity = '1';
+                }, 50);
+            }
+
+            // Highlight active button
+            navBtns.forEach(btn => {
+                if (btn.innerText.toLowerCase() === screenName) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // UI Reveal logic
+        window.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.feature-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.12}s`;
+            });
+        });
+
+        // File Upload
+        const fileInput = document.getElementById('file-input');
+        const uploadZone = document.getElementById('upload-zone');
+        const canvasDropZone = document.getElementById('canvas-drop-zone');
+
+        fileInput.addEventListener('change', handleFileSelect);
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                loadImage(file);
+            }
+        }
+
+        // Drag and Drop
+        canvasDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            canvasDropZone.classList.add('drag-over');
+        });
+
+        canvasDropZone.addEventListener('dragleave', () => {
+            canvasDropZone.classList.remove('drag-over');
+        });
+
+        canvasDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            canvasDropZone.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                loadImage(file);
+            }
+        });
+
+        function loadImage(file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                fabric.Image.fromURL(event.target.result, (img) => {
+                    canvas.clear();
+                    canvas.backgroundColor = '#121214';
+
+                    const scale = Math.min(
+                        canvas.width / img.width,
+                        canvas.height / img.height
+                    ) * 0.95;
+
+                    img.scale(scale);
+                    img.set({
+                        left: (canvas.width - img.width * scale) / 2,
+                        top: (canvas.height - img.height * scale) / 2,
+                        selectable: false,
+                        evented: false
+                    });
+
+                    canvas.setBackgroundImage(img, canvas.renderAll.bind(canvas));
+                    originalImage = img;
+                    uploadZone.classList.add('hidden');
+                    resetAllAdjustments();
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Filters
+        function applyFilter(filterType) {
+            if (!originalImage) return;
+
+            let filter;
+            switch (filterType) {
+                case 'grayscale':
+                    filter = new fabric.Image.filters.Grayscale();
+                    break;
+                case 'sepia':
+                    filter = new fabric.Image.filters.Sepia();
+                    break;
+                case 'invert':
+                    filter = new fabric.Image.filters.Invert();
+                    break;
+                case 'blackwhite':
+                    filter = new fabric.Image.filters.BlackWhite();
+                    break;
+                case 'vintage':
+                    filter = new fabric.Image.filters.Vintage();
+                    break;
+                case 'polaroid':
+                    filter = new fabric.Image.filters.Polaroid();
+                    break;
+                case 'technicolor':
+                    filter = new fabric.Image.filters.Technicolor();
+                    break;
+                case 'brownie':
+                    filter = new fabric.Image.filters.Brownie();
+                    break;
+                case 'kodachrome':
+                    filter = new fabric.Image.filters.Kodachrome();
+                    break;
+            }
+
+            if (filter) {
+                originalImage.filters.push(filter);
+                originalImage.applyFilters();
+                canvas.renderAll();
+            }
+        }
+
+        function resetFilters() {
+            if (!originalImage) return;
+            originalImage.filters = originalImage.filters.filter(f =>
+                f instanceof fabric.Image.filters.Brightness ||
+                f instanceof fabric.Image.filters.Contrast ||
+                f instanceof fabric.Image.filters.Saturation ||
+                f instanceof fabric.Image.filters.HueRotation ||
+                f instanceof fabric.Image.filters.Blur ||
+                f instanceof fabric.Image.filters.Noise ||
+                f instanceof fabric.Image.filters.Pixelate
+            );
+            originalImage.applyFilters();
+            canvas.renderAll();
+        }
+
+        // Adjustments
+        function updateAdjustment(type, value) {
+            if (!originalImage) return;
+
+            document.getElementById(type + '-val').textContent = parseFloat(value).toFixed(2);
+
+            // Remove existing filter of this type
+            originalImage.filters = originalImage.filters.filter(f => {
+                if (type === 'brightness') return !(f instanceof fabric.Image.filters.Brightness);
+                if (type === 'contrast') return !(f instanceof fabric.Image.filters.Contrast);
+                if (type === 'saturation') return !(f instanceof fabric.Image.filters.Saturation);
+                if (type === 'hue') return !(f instanceof fabric.Image.filters.HueRotation);
+                if (type === 'blur') return !(f instanceof fabric.Image.filters.Blur);
+                if (type === 'noise') return !(f instanceof fabric.Image.filters.Noise);
+                if (type === 'pixelate') return !(f instanceof fabric.Image.filters.Pixelate);
+                return true;
+            });
+
+            // Add new filter
+            let filter;
+            const val = parseFloat(value);
+
+            if (type === 'brightness' && val !== 0) {
+                filter = new fabric.Image.filters.Brightness({ brightness: val });
+            } else if (type === 'contrast' && val !== 0) {
+                filter = new fabric.Image.filters.Contrast({ contrast: val });
+            } else if (type === 'saturation' && val !== 0) {
+                filter = new fabric.Image.filters.Saturation({ saturation: val });
+            } else if (type === 'hue' && val !== 0) {
+                filter = new fabric.Image.filters.HueRotation({ rotation: val });
+            } else if (type === 'blur' && val > 0) {
+                filter = new fabric.Image.filters.Blur({ blur: val });
+            } else if (type === 'noise' && val > 0) {
+                filter = new fabric.Image.filters.Noise({ noise: parseInt(val) });
+            } else if (type === 'pixelate' && val > 1) {
+                filter = new fabric.Image.filters.Pixelate({ blocksize: parseInt(val) });
+            }
+
+            if (filter) {
+                originalImage.filters.push(filter);
+            }
+
+            originalImage.applyFilters();
+            canvas.renderAll();
+        }
+
+        function resetAllAdjustments() {
+            ['brightness', 'contrast', 'saturation', 'hue', 'blur', 'noise'].forEach(type => {
+                document.getElementById(type).value = 0;
+                document.getElementById(type + '-val').textContent = '0';
+            });
+            document.getElementById('pixelate').value = 1;
+            document.getElementById('pixelate-val').textContent = '1';
+        }
+
+        // Transform
+        function rotateImage(angle) {
+            if (!originalImage) return;
+            originalImage.rotate((originalImage.angle || 0) + angle);
+            canvas.renderAll();
+        }
+
+        function flipImage(direction) {
+            if (!originalImage) return;
+            if (direction === 'horizontal') {
+                originalImage.set('flipX', !originalImage.flipX);
+            } else {
+                originalImage.set('flipY', !originalImage.flipY);
+            }
+            canvas.renderAll();
+        }
+
+        // Drawing Tools
+        function setTool(tool) {
+            currentTool = tool;
+            canvas.isDrawingMode = false;
+            canvas.selection = true;
+
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (tool === 'text') {
+                document.getElementById('text-controls').style.display = 'block';
+            } else {
+                document.getElementById('text-controls').style.display = 'none';
+            }
+
+            if (tool === 'brush') {
+                canvas.isDrawingMode = true;
+                updateBrushSettings();
+            } else if (tool === 'spray') {
+                canvas.isDrawingMode = true;
+                canvas.freeDrawingBrush = new fabric.SprayBrush(canvas);
+                updateBrushSettings();
+            } else if (tool === 'eraser') {
+                canvas.isDrawingMode = true;
+                canvas.freeDrawingBrush = new fabric.EraserBrush(canvas);
+                updateBrushSettings();
+            }
+        }
+
+        function updateBrushSettings() {
+            const size = parseInt(document.getElementById('brush-size').value);
+            const color = document.getElementById('brush-color').value;
+            if (canvas.freeDrawingBrush) {
+                canvas.freeDrawingBrush.width = size;
+                canvas.freeDrawingBrush.color = color;
+            }
+        }
+
+        function updateBrushSize(value) {
+            document.getElementById('brush-size-val').textContent = value;
+            updateBrushSettings();
+        }
+
+        function updateBrushColor(value) {
+            updateBrushSettings();
+        }
+
+        // Text Settings
+        function updateFontSize(value) {
+            document.getElementById('font-size-val').textContent = value;
+        }
+
+        function updateFontFamily(value) {
+            // Will be used when adding text
+        }
+
+        function updateTextColor(value) {
+            // Will be used when adding text
+        }
+
+        // Canvas Events for Shapes and Lines
+        canvas.on('mouse:down', function (options) {
+            if (!currentTool || currentTool === 'brush' || currentTool === 'spray' || currentTool === 'eraser') return;
+
+            isDrawing = true;
+            const pointer = canvas.getPointer(options.e);
+            startX = pointer.x;
+            startY = pointer.y;
+
+            const color = document.getElementById('brush-color').value;
+
+            if (currentTool === 'rectangle') {
+                drawingObject = new fabric.Rect({
+                    left: startX,
+                    top: startY,
+                    width: 0,
+                    height: 0,
+                    fill: 'transparent',
+                    stroke: color,
+                    strokeWidth: 3
+                });
+                canvas.add(drawingObject);
+            } else if (currentTool === 'circle') {
+                drawingObject = new fabric.Circle({
+                    left: startX,
+                    top: startY,
+                    radius: 0,
+                    fill: 'transparent',
+                    stroke: color,
+                    strokeWidth: 3
+                });
+                canvas.add(drawingObject);
+            } else if (currentTool === 'triangle') {
+                drawingObject = new fabric.Triangle({
+                    left: startX,
+                    top: startY,
+                    width: 0,
+                    height: 0,
+                    fill: 'transparent',
+                    stroke: color,
+                    strokeWidth: 3
+                });
+                canvas.add(drawingObject);
+            } else if (currentTool === 'line') {
+                drawingObject = new fabric.Line([startX, startY, startX, startY], {
+                    stroke: color,
+                    strokeWidth: 3
+                });
+                canvas.add(drawingObject);
+            } else if (currentTool === 'arrow') {
+                drawingObject = new fabric.Line([startX, startY, startX, startY], {
+                    stroke: color,
+                    strokeWidth: 3
+                });
+                canvas.add(drawingObject);
+            } else if (currentTool === 'text') {
+                const text = document.getElementById('text-input').value;
+                const fontSize = parseInt(document.getElementById('font-size').value);
+                const fontFamily = document.getElementById('font-family').value;
+                const textColor = document.getElementById('text-color').value;
+
+                const textObj = new fabric.IText(text, {
+                    left: startX,
+                    top: startY,
+                    fontSize: fontSize,
+                    fontFamily: fontFamily,
+                    fill: textColor
+                });
+                canvas.add(textObj);
+                canvas.setActiveObject(textObj);
+            }
+        });
+
+        canvas.on('mouse:move', function (options) {
+            if (!isDrawing || !drawingObject) return;
+
+            const pointer = canvas.getPointer(options.e);
+
+            if (currentTool === 'rectangle') {
+                const width = pointer.x - startX;
+                const height = pointer.y - startY;
+                drawingObject.set({
+                    width: Math.abs(width),
+                    height: Math.abs(height),
+                    left: width > 0 ? startX : pointer.x,
+                    top: height > 0 ? startY : pointer.y
+                });
+            } else if (currentTool === 'circle') {
+                const radius = Math.sqrt(Math.pow(pointer.x - startX, 2) + Math.pow(pointer.y - startY, 2)) / 2;
+                drawingObject.set({ radius: radius });
+            } else if (currentTool === 'triangle') {
+                const width = pointer.x - startX;
+                const height = pointer.y - startY;
+                drawingObject.set({
+                    width: Math.abs(width),
+                    height: Math.abs(height),
+                    left: width > 0 ? startX : pointer.x,
+                    top: height > 0 ? startY : pointer.y
+                });
+            } else if (currentTool === 'line' || currentTool === 'arrow') {
+                drawingObject.set({ x2: pointer.x, y2: pointer.y });
+            }
+
+            canvas.renderAll();
+        });
+
+        canvas.on('mouse:up', function () {
+            if (currentTool === 'arrow' && drawingObject) {
+                // Add arrowhead
+                const line = drawingObject;
+                const angle = Math.atan2(line.y2 - line.y1, line.x2 - line.x1);
+                const headLength = 20;
+
+                const points = [
+                    { x: line.x2, y: line.y2 },
+                    {
+                        x: line.x2 - headLength * Math.cos(angle - Math.PI / 6),
+                        y: line.y2 - headLength * Math.sin(angle - Math.PI / 6)
+                    },
+                    {
+                        x: line.x2 - headLength * Math.cos(angle + Math.PI / 6),
+                        y: line.y2 - headLength * Math.sin(angle + Math.PI / 6)
+                    }
+                ];
+
+                const arrowHead = new fabric.Polygon(points, {
+                    fill: line.stroke,
+                    selectable: false
+                });
+
+                const group = new fabric.Group([line, arrowHead]);
+                canvas.remove(line);
+                canvas.add(group);
+            }
+
+            isDrawing = false;
+            drawingObject = null;
+        });
+
+        // Actions
+        function deleteSelected() {
+            const activeObject = canvas.getActiveObject();
+            if (activeObject) {
+                canvas.remove(activeObject);
+                canvas.renderAll();
+            }
+        }
+
+        function clearCanvas() {
+            if (confirm('Clear all objects? (Image will remain)')) {
+                canvas.getObjects().forEach(obj => {
+                    if (obj !== originalImage) {
+                        canvas.remove(obj);
+                    }
+                });
+                canvas.renderAll();
+            }
+        }
+
+        // Export
+        function exportImage(format) {
+            const dataURL = canvas.toDataURL({
+                format: format === 'jpg' ? 'jpeg' : 'png',
+                quality: 1
+            });
+
+            const link = document.createElement('a');
+            link.download = `versyla-edit-${Date.now()}.${format}`;
+            link.href = dataURL;
+            link.click();
+        }
+    </script>
+</body>
+
+</html>
